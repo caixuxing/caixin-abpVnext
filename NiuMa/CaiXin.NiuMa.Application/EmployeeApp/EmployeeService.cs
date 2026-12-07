@@ -56,6 +56,19 @@ internal class EmployeeApp(IGuidGenerator guid,
         var query = await employeeRepository.GetQueryableAsync();
         var employeeaAll = await query.Include(e => e.SysUser).FirstOrDefaultAsync(e => e.Id == id) ?? throw new UserFriendlyException("Employee not found");
         var result = employeeaAll.Adapt<EmployeeDto>();
+
+
+       var datax= query.Where(w=>w.Id == id).Select(e => new EmployeeDto
+        {
+            //EmployeeNumber = e.EmployeeNumber,
+            FullName = e.FullName,
+            Email = e.Email,
+            PhoneNumber = e.PhoneNumber,
+            HireDate = e.HireDate,
+            EmployeeNumber = e.SysUser != null ? e.SysUser.UserName : null
+        }).FirstOrDefaultAsync() ?? throw new UserFriendlyException("Employee not found");
+
+
         return result;
     }
 

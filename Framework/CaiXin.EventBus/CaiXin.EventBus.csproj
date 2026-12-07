@@ -22,6 +22,7 @@
 
   <ItemGroup>
     <ProjectReference Include="..\CaiXin.Application.Contracts\CaiXin.Application.Contracts.csproj" />
+    <ProjectReference Include="..\CaiXin.EntityFrameworkCore\CaiXin.EntityFrameworkCore.csproj" />
   </ItemGroup>
 
   <ItemGroup>
