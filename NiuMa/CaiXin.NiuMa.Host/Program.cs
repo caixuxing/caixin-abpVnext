@@ -2,6 +2,7 @@
 
 using Serilog;
 using Serilog.Events;
+using Serilog.Sinks.SystemConsole.Themes;
 
 namespace CaiXin.NiuMa.Host
 {
@@ -18,17 +19,29 @@ namespace CaiXin.NiuMa.Host
         public static async Task Main(string[] args)
         {
 
-
+            var builder = WebApplication.CreateBuilder(args);
 
             Log.Logger = new LoggerConfiguration()
                 .MinimumLevel.Information()
                 .MinimumLevel.Override("Microsoft.EntityFrameworkCore", LogEventLevel.Warning)
                 .MinimumLevel.Override("Hangfire", LogEventLevel.Warning)
                 .Enrich.FromLogContext()
-                .WriteTo.Console()
-                .WriteTo.File("Logs/admin-.log", rollingInterval: RollingInterval.Day, retainedFileCountLimit: 30)
+                // 添加固定的应用程序标识
+                .Enrich.WithProperty("Application", "CaiXin.NiuMa")
+                // 添加运行环境标识
+                .Enrich.WithProperty("Environment", builder.Environment.EnvironmentName)
+                .WriteTo.Console(outputTemplate:"[{Timestamp:HH:mm:ss} {Level:u3}] {SourceContext}: {Message:lj}{NewLine}{Exception}",
+                    theme: AnsiConsoleTheme.Code)
+               
+                .WriteTo.File("Logs/admin-.log",
+                    rollingInterval: RollingInterval.Day,
+                    retainedFileCountLimit: 30,
+                     outputTemplate: "{Timestamp:yyyy-MM-dd HH:mm:ss.fff zzz} [{Level:u3}] {SourceContext}: {Message:lj}{NewLine}{Exception}"
+                    )
                 .CreateLogger();
-            var builder = WebApplication.CreateBuilder(args);
+
+            
+
             // 固定配置基路径到程序输出目录：从仓库根执行 dotnet run 时也能读到 appsettings.json
             builder.Configuration.SetBasePath(AppContext.BaseDirectory)
                 .AddJsonFile("appsettings.json", optional: false, reloadOnChange: true)
