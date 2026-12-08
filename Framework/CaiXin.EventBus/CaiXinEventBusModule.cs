@@ -1,4 +1,5 @@
-﻿using Microsoft.Extensions.DependencyInjection;
+﻿using CaiXin.EntityFrameworkCore;
+using Microsoft.Extensions.DependencyInjection;
 using Serilog;
 using Volo.Abp;
 using Volo.Abp.Modularity;
@@ -71,14 +72,18 @@ namespace CaiXin.EventBus
 
                     //.QueueMessageExpires = 864000000;
                 });
+
+
+                options.UseEntityFramework<CaiXinContext>(x => x.Schema = "Cap");
+
                 //配置SQLServer
-                options.UseSqlServer(sqlServerOptions =>
-                {
-                    //数据库连接字符串
-                    sqlServerOptions.ConnectionString = "server=host;uid=sa;pwd=sa@12345;database=CaiXin_Db;Encrypt=True;TrustServerCertificate=True;";
-                    //Cap表架构
-                    sqlServerOptions.Schema = "Cap";
-                });
+                //options.UseSqlServer(sqlServerOptions =>
+                //{
+                //    //数据库连接字符串
+                //    sqlServerOptions.ConnectionString = "server=host;uid=sa;pwd=sa@12345;database=CaiXin_Db;Encrypt=True;TrustServerCertificate=True;";
+                //    //Cap表架构
+                //    sqlServerOptions.Schema = "Cap";
+                //});
                 //启用面板
                 options.UseDashboard();
             });

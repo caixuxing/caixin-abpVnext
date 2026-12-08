@@ -12,7 +12,7 @@ namespace CaiXin.NiuMa.Application.MemberApp.Subscribe
     {
         //订阅事件
         [NonAction]
-        [CapSubscribe("test")]
+        [CapSubscribe("sys.users.created")]
         public async Task<string> TestCapSubscribe(MemberRegistrationEtos message)
         {
             //await Task.Delay(3000);
