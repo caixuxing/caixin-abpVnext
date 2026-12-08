@@ -5,9 +5,6 @@ namespace CaiXin.NiuMa.Application.EmployeeApp.EventHandler;
 /// <summary>
 /// 本地事件处理器 Demo，用于处理员工创建事件
 /// 员工创建事件处理器
-/// 
-/// 
-/// 如果事件中有任务编排且需要获取其它聚合的信息可以将事件处理器放在Application层，否则直接放在Domain层
 /// </summary>
 public class EmployeeCreatedEventHandler(ILogger<EmployeeCreatedEventHandler> _logger)
     : ILocalEventHandler<CreateEmployeeEto>, ITransientDependency
