@@ -28,38 +28,38 @@ namespace CaiXin.NiuMa.Host
                 .WriteTo.Console()
                 .WriteTo.File("Logs/admin-.log", rollingInterval: RollingInterval.Day, retainedFileCountLimit: 30)
                 .CreateLogger();
-
             var builder = WebApplication.CreateBuilder(args);
-
             // 固定配置基路径到程序输出目录：从仓库根执行 dotnet run 时也能读到 appsettings.json
             builder.Configuration.SetBasePath(AppContext.BaseDirectory)
                 .AddJsonFile("appsettings.json", optional: false, reloadOnChange: true)
                 .AddJsonFile($"appsettings.{builder.Environment.EnvironmentName}.json", optional: true, reloadOnChange: true);
-
             builder.Host.UseAutofac();
             builder.Host.AddAppSettingsSecretsJson();
             builder.Host.UseSerilog();
 
-
-
             try
             {
-                //builder.Host.AddAppSettingsSecretsJson().UseAutofac();
+                Log.Information("正在启API服务…");
+
                 await builder.AddApplicationAsync<NiuMaHostModule>();
+
                 var app = builder.Build();
+
                 await app.InitializeApplicationAsync();
+
                 await app.RunAsync();
             }
-            catch (Exception ex)
+            catch (Exception ex) when (ex is not HostAbortedException)
             {
-                //Log.Fatal(ex, "应用程序启动失败");
-                Console.WriteLine($"启动失败：{ex.Message}");
-                Console.WriteLine("应用程序异常退出...");
+                Log.Fatal(ex, "API服务启动失败");
+                throw;
             }
             finally
             {
-                //await Log.CloseAndFlushAsync();
+                Log.CloseAndFlush();
             }
+
+
         }
 
     }
