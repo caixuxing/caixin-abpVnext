@@ -8,8 +8,8 @@
   </PropertyGroup>
 
   <ItemGroup>
-    <ProjectReference Include="..\..\Framework\CaiXin.BackgroundJob\CaiXin.BackgroundJob.csproj" />
     <ProjectReference Include="..\..\Framework\CaiXin.EntityFrameworkCore\CaiXin.EntityFrameworkCore.csproj" />
+    <ProjectReference Include="..\CaiXin.NiuMa.Application\CaiXin.NiuMa.Application.csproj" />
   </ItemGroup>
 
 </Project>

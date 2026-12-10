@@ -33,6 +33,7 @@
 
   <ItemGroup>
     <ProjectReference Include="..\CaiXin.NiuMa.Application\CaiXin.NiuMa.Application.csproj" />
+    <ProjectReference Include="..\CaiXin.NiuMa.Infrastructure\CaiXin.NiuMa.Infrastructure.csproj" />
   </ItemGroup>
 
   <ItemGroup>

@@ -1,6 +1,6 @@
 ﻿using CaiXin.BackgroundJob;
+using CaiXin.BackgroundJob.JobArgs;
 using CaiXin.NiuMa.Application.Contracts.MemberApp.Eto;
-using CaiXin.NiuMa.Infrastructure.BackgroundJob.JobArgs;
 using Hangfire;
 
 namespace CaiXin.NiuMa.Application.MemberApp.EventHandler;

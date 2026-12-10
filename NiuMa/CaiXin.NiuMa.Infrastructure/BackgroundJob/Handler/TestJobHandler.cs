@@ -1,5 +1,5 @@
 using CaiXin.BackgroundJob;
-using CaiXin.NiuMa.Infrastructure.BackgroundJob.JobArgs;
+using CaiXin.BackgroundJob.JobArgs;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
 using Volo.Abp.DependencyInjection;

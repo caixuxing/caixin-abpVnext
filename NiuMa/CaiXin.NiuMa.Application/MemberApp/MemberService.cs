@@ -1,6 +1,7 @@
 ﻿//using CaiXin.EventBus;
 using CaiXin.EntityFrameworkCore;
 using CaiXin.EventBus.Implements;
+using CaiXin.NiuMa.Application.Abstractions.Storage;
 using CaiXin.NiuMa.Application.Contracts.MemberApp;
 using CaiXin.NiuMa.Application.Contracts.MemberApp.Commands;
 using CaiXin.NiuMa.Application.Contracts.MemberApp.Eto;
@@ -17,7 +18,8 @@ namespace CaiXin.NiuMa.Application.MemberApp;
 public class MemberService(ILocalEventBus localEventBus,
                        IUserRepository userRepository,
                        IGuidGenerator guidGenerator,
-                       ICapPublisher capPublisher
+                       ICapPublisher capPublisher,
+                       IFileUploadService uploadService
                        )
     : CrudAppService<User, MemberRegistrationVo, Guid>(userRepository), IMemberService
 {
@@ -40,6 +42,9 @@ public class MemberService(ILocalEventBus localEventBus,
         // 4. 用真实数据，且等 UoW 提交后再发事件
         await localEventBus.PublishAsync(new MemberRegistrationEto(1, 1136, "15580808032", 100),  // ETO 改为 Guid
                                          onUnitOfWorkComplete: true);
+
+        //模拟上传图片，也可以拆分利用CAP 分布式事件来处理, 提高接口的响应能力 增加吞吐量。
+        var (success,msg)=await uploadService.UploadImageAsync(null);
 
         return ApiResult<string>.Success(user.Id.ToString());
 

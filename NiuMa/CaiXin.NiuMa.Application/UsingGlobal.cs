@@ -10,5 +10,4 @@ global using Volo.Abp.EventBus;
 
 global using CaiXin.NiuMa.Application.Contracts;
 global using CaiXin.NiuMa.Domain;
-global using CaiXin.NiuMa.Infrastructure;
 global using Volo.Abp.Modularity;

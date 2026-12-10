@@ -12,5 +12,5 @@ public class HomeController(IMemberService memberApp) : AbpController
 
     [HttpPost, Route("/create")]
     public async Task<IResult> Create([FromBody] MemberRegistrationDto request, CancellationToken token)
-        => Results.Ok(await memberApp.CreateAsync(request, token));
+        => Results.Ok(await memberApp.DemoCreateAsync(request, token));
 }

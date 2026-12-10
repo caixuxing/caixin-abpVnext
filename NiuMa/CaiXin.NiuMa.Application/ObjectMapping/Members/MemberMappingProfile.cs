@@ -2,12 +2,12 @@
 using CaiXin.NiuMa.Application.Contracts.MemberApp.Commands;
 using CaiXin.NiuMa.Domain.Member;
 
-namespace CaiXin.NiuMa.Application.MemberApp.Mappers;
+namespace CaiXin.NiuMa.Application.ObjectMapping.Members;
 
 
-public class NiuMaApplicationAutoMapperProfile : Profile
+public class MemberMappingProfile : Profile
 {
-    public NiuMaApplicationAutoMapperProfile()
+    public MemberMappingProfile()
     {
         CreateMap<User, MemberRegistrationVo>()
             .ForMember(dest => dest.Name, opt => opt.MapFrom(src => src.Name.Value));

@@ -2,6 +2,7 @@
 using CaiXin.NiuMa.Application.Contracts;
 using CaiXin.NiuMa.Domain.Shared.Config;
 using CaiXin.NiuMa.Host.Filter;
+using CaiXin.NiuMa.Infrastructure;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Razor;
 using Microsoft.OpenApi.Models;
@@ -20,7 +21,7 @@ namespace CaiXin.NiuMa.Host
              typeof(AbpAspNetCoreMvcModule),
              typeof(AbpAutofacModule),
              typeof(NiuMaApplicationContractsModule),
-             typeof(NiuMaApplicationModule),
+             typeof(NiuMaInfrastructureModule),
              typeof(AbpSwashbuckleModule)
     )]
     public class NiuMaHostModule : AbpModule
