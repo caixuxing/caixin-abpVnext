@@ -19,13 +19,8 @@ public class MemberService(ILocalEventBus localEventBus,
                        IGuidGenerator guidGenerator,
                        ICapPublisher capPublisher
                        )
-    : ApplicationService, IMemberService
+    : CrudAppService<User, MemberRegistrationVo, Guid>(userRepository), IMemberService
 {
-
-
-
-
-
 
     public async Task<ApiResult<string>> DemoCreateAsync(MemberRegistrationDto cmd, CancellationToken token)
     {
@@ -62,7 +57,7 @@ public class MemberService(ILocalEventBus localEventBus,
     /// 5. 先完成 ABP UOW 的持久化操作，再由 CAP 事务统一提交。
     /// </summary>
     [UnitOfWork(IsDisabled = true)]
-    public async Task<ApiResult<string>> CreateAsync(
+    public async Task<ApiResult<string>> CreateUserAsync(
         MemberRegistrationDto cmd,
         CancellationToken token)
     {
@@ -85,14 +80,14 @@ public class MemberService(ILocalEventBus localEventBus,
         // requiresNew = true：
         // 强制创建一个新的 UOW，不加入外部已有的 UOW。
         // 避免外层事务干扰当前 CAP 事务。
-        using var uow = UnitOfWorkManager.Begin( new AbpUnitOfWorkOptions { IsTransactional = false }, requiresNew: true);
+        using var uow = UnitOfWorkManager.Begin(new AbpUnitOfWorkOptions { IsTransactional = false }, requiresNew: true);
 
         // 3. 获取当前 ABP UOW 管理的业务 DbContext
         //
         // 这里不能随便 new 一个 DbContext。
         // 必须使用当前 UOW 管理的 DbContext，
         // 确保后面的 Repository 操作与当前数据库事务关联。
-        var dbContext =  await userRepository.GetDbContextAsync();
+        var dbContext = await userRepository.GetDbContextAsync();
 
         // 4. 开启 CAP 数据库事务
         //
@@ -105,7 +100,7 @@ public class MemberService(ILocalEventBus localEventBus,
         // 不自动提交事务，由我们在最后手动 CommitAsync。
         //
         // 这样业务数据和 CAP 消息记录才能在同一个事务中提交。
-        await using var transaction = await dbContext.Database.BeginTransactionAsync( capPublisher,autoCommit: false, cancellationToken: token);
+        await using var transaction = await dbContext.Database.BeginTransactionAsync(capPublisher, autoCommit: false, cancellationToken: token);
         try
         {
             // 5. 检查用户名是否已经存在
@@ -115,7 +110,7 @@ public class MemberService(ILocalEventBus localEventBus,
             // 注意：
             // 该检查不能完全避免并发情况下的重复注册，
             // 数据库仍然需要建立用户名唯一索引。
-            if (await userRepository.AnyAsync( u => u.Name.Value == cmd.Name, cancellationToken: token))
+            if (await userRepository.AnyAsync(u => u.Name.Value == cmd.Name, cancellationToken: token))
             {
                 throw new BusinessException("用户名已存在").WithData("Name", cmd.Name);
             }
@@ -124,7 +119,7 @@ public class MemberService(ILocalEventBus localEventBus,
             //
             // 业务对象的创建由领域模型负责。
             // Application 层不直接操作数据库实体。
-            var user = User.Create(guidGenerator.Create(),cmd.Name, "123456");
+            var user = User.Create(guidGenerator.Create(), cmd.Name, "123456");
 
             // 7. 将用户聚合根加入 EF Core 持久化上下文
             //

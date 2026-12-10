@@ -4,6 +4,7 @@ using CaiXin.NiuMa.Application.Contracts.Permissions;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.Extensions.DependencyInjection;
 using Volo.Abp.Authorization.Permissions;
+using Volo.Abp.AutoMapper;
 
 namespace CaiXin.NiuMa.Application;
 
@@ -11,13 +12,20 @@ namespace CaiXin.NiuMa.Application;
     typeof(NiuMaInfrastructureModule),
     typeof(NiuMaApplicationContractsModule),
     typeof(NiuMaDomainModule),
-    typeof(CaiXinEventBusModule)
+    typeof(CaiXinEventBusModule),
+     typeof(AbpAutoMapperModule)
     )]
 public class NiuMaApplicationModule : AbpModule
 {
 
     public override void ConfigureServices(ServiceConfigurationContext context)
     {
+
+
+        Configure<AbpAutoMapperOptions>(options =>
+        {
+            options.AddMaps<NiuMaApplicationModule>(validate: true);
+        });
         // 注册授权处理器
         context.Services.AddSingleton<IAuthorizationHandler, UnifiedPermissionAuthorizationHandler>();
 

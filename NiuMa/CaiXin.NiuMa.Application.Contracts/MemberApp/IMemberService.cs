@@ -8,10 +8,10 @@ namespace CaiXin.NiuMa.Application.Contracts.MemberApp;
 /// 会员服务接口
 /// 定义会员相关的业务操作契约
 /// </summary>
-public interface IMemberService : IApplicationService
+public interface IMemberService : ICrudAppService<MemberRegistrationVo, Guid>
 {
 
-    
+
 
     /// <summary>
     /// 会员注册异步方法
@@ -31,6 +31,6 @@ public interface IMemberService : IApplicationService
     /// <param name="token">取消令牌，用于支持异步操作的取消和控制</param>
     /// <returns>返回包含注册结果的API响应对象，成功时Code为200，失败时Code为400</returns>
 
-    Task<ApiResult<string>> CreateAsync(MemberRegistrationDto cmd, CancellationToken token);
+    Task<ApiResult<string>> CreateUserAsync(MemberRegistrationDto cmd, CancellationToken token);
 
 }
