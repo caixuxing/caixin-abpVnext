@@ -9,7 +9,7 @@ namespace CaiXin.NiuMa.Application.Contracts.EmployeeApp;
 /// <summary>
 /// 员工应用
 /// </summary>
-public interface IEmployeeService : IApplicationService
+public interface IEmployeeAppService : IApplicationService
 {
     /// <summary>
     /// 创建员工
@@ -17,12 +17,12 @@ public interface IEmployeeService : IApplicationService
     /// <param name="cmd"></param>
     /// <param name="token"></param>
     /// <returns></returns>
-    Task<string> Create(CreateEmployeeCmd cmd, CancellationToken token);
+    Task<string> CreateAsync(CreateEmployeeCmd cmd, CancellationToken token);
 
     /// <summary>
     /// 按Id查询员工
     /// </summary>
     /// <param name="id"></param>
     /// <returns></returns>
-    Task<EmployeeDto> GetById(Guid id);
+    Task<EmployeeDto> GetAsync(Guid id);
 }

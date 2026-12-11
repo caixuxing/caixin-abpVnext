@@ -1,5 +1,4 @@
 ﻿using CaiXin.NiuMa.Application;
-using CaiXin.NiuMa.Application.Contracts;
 using CaiXin.NiuMa.Domain.Shared.Config;
 using CaiXin.NiuMa.Host.Filter;
 using CaiXin.NiuMa.Infrastructure;
@@ -20,7 +19,6 @@ namespace CaiXin.NiuMa.Host
     [DependsOn(
              typeof(AbpAspNetCoreMvcModule),
              typeof(AbpAutofacModule),
-             typeof(NiuMaApplicationContractsModule),
              typeof(NiuMaInfrastructureModule),
              typeof(AbpSwashbuckleModule)
     )]
@@ -34,8 +32,7 @@ namespace CaiXin.NiuMa.Host
             var configurationBuilder = new ConfigurationBuilder()
                 .SetBasePath(Directory.GetCurrentDirectory())
                 .AddJsonFile("Configs/PrivateColud.json", optional: false, reloadOnChange: true);
-            var configuration = configurationBuilder.Build();
-            context.Services.Configure<PrivateColud>(configuration);
+            context.Services.Configure<PrivateColud>(configurationBuilder.Build());
 
 
 
@@ -45,6 +42,9 @@ namespace CaiXin.NiuMa.Host
                 //opt.ModelValidatorProviders.Clear();
                 opt.Filters.Add(new ServiceFilterAttribute(typeof(ResultWrapperFilter)));
                 opt.Filters.Add(new ServiceFilterAttribute(typeof(ResultExceptionFilter)));
+
+                // 约定式控制器不会挂 ValidationInterceptor，这里在 MVC 层补 FluentValidation 校验
+                opt.Filters.Add<FluentValidationActionFilter>();
                 //opt.EnableEndpointRouting = false;
             })
              .AddViewLocalization(LanguageViewLocationExpanderFormat.Suffix)
@@ -67,25 +67,25 @@ namespace CaiXin.NiuMa.Host
                           options.DocInclusionPredicate((docName, description) => true);
                       }
                   );
-
-
-
-
             base.ConfigureServices(context);
         }
 
 
 
 
-
-
-
         public override void PreConfigureServices(ServiceConfigurationContext context)
         {
+            //
             PreConfigure<AbpAspNetCoreMvcOptions>(options =>
             {
-                options.ConventionalControllers.Create(typeof(NiuMaApplicationModule).Assembly);
+                // 扫描 Application 层程序集，自动生成 API 控制器
+                options.ConventionalControllers.Create(typeof(NiuMaApplicationModule).Assembly, opts =>
+                {
+                    //opts.RootPath = "caixin"; // 路由将变为 /api/my-api/book/...
+                });
             });
+
+
             base.PreConfigureServices(context);
         }
 

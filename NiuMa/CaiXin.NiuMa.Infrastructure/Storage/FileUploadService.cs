@@ -18,7 +18,7 @@ namespace CaiXin.NiuMa.Infrastructure.Storage
 
         public async Task<(bool success, string msg)> UploadImageAsync(IRemoteStreamContent file)
         {
-            await Task.Delay(100);
+            await Task.Delay(15000);
 
             return (true, "上传成功");
         }

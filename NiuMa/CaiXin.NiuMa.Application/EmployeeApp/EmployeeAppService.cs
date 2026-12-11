@@ -17,18 +17,28 @@ using Volo.Abp.Security.Claims;
 namespace CaiXin.NiuMa.Application.EmployeeApp;
 
 
-[ExposeServices(typeof(IEmployeeService))]
+/// <summary>
+/// 员工应用服务
+/// </summary>
+/// <param name="guid"></param>
+/// <param name="_connectionStringResolver"></param>
+/// <param name="employeeRepository"></param>
+/// <param name="_authorizationService"></param>
+/// <param name="_currentPrincipalAccessor"></param>
+/// <param name="settings"></param>
+//[ExposeServices(typeof(IEmployeeService))]
 [Authorize(CorePermissions.Employees.Default)]
-internal class EmployeeApp(IGuidGenerator guid,
+public class EmployeeAppService(IGuidGenerator guid,
                            IConnectionStringResolver _connectionStringResolver,
                            IEmployeeRepository employeeRepository,
                            IAuthorizationService _authorizationService,
                            ICurrentPrincipalAccessor _currentPrincipalAccessor,
-                           IOptionsSnapshot<PrivateColud> settings) : ApplicationService, IEmployeeService
+                           IOptionsSnapshot<PrivateColud> settings) : ApplicationService, IEmployeeAppService
 {
 
+    /// <inheritdoc/>
     [AllowAnonymous]
-    public async Task<string> Create(CreateEmployeeCmd cmd, CancellationToken token)
+    public async Task<string> CreateAsync(CreateEmployeeCmd cmd, CancellationToken token)
     {
         string nextSeq = await GenerateNextEmployeeNumberAsync(token);
         EmployeeAgg employee = EmployeeAgg.Create(guid.Create(), nextSeq, cmd.FullName, cmd.Email, cmd.PhoneNumber, cmd.HireDate);
@@ -36,7 +46,7 @@ internal class EmployeeApp(IGuidGenerator guid,
         return employee.Id.ToString();
     }
     [Authorize(CorePermissions.Employees.Update)]
-    public async Task Update(Guid id, CreateEmployeeCmd cmd, CancellationToken token)
+    public async Task UpdateAsync(Guid id, CreateEmployeeCmd cmd, CancellationToken token)
     {
         var employee = await employeeRepository.FindAsync(id) ?? throw new UserFriendlyException("员工不存在");
         var authorizationResult = await _authorizationService.AuthorizeAsync(
@@ -48,8 +58,10 @@ internal class EmployeeApp(IGuidGenerator guid,
         await employeeRepository.UpdateAsync(employee, cancellationToken: token);
     }
 
+
+    /// <inheritdoc/>
     [AllowAnonymous]
-    public async Task<EmployeeDto> GetById(Guid id)
+    public async Task<EmployeeDto> GetAsync(Guid id)
     {
         var configData = settings.Value;
         var data = await employeeRepository.FindAsync(id);

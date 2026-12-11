@@ -31,6 +31,9 @@ namespace CaiXin.EventBus
 
                 options.FailedMessageExpiredAfter = 30;
 
+
+                options.EnableSubscriberParallelExecute = true; // 为每个 Group 启用独立管道
+
                 //配置RabbitMQ
                 options.UseRabbitMQ(rabbitMqOptions =>
                 {
@@ -52,7 +55,7 @@ namespace CaiXin.EventBus
                     //RabbitMQ连接超时时间
                     rabbitMqOptions.ConnectionFactoryOptions = (t) =>
                     {
-
+                    
                         //设置连接超时为 5 秒
                         t.RequestedConnectionTimeout = TimeSpan.FromSeconds(5);
                         //设置操作（如发布）超时为 3 秒

@@ -41,10 +41,10 @@ namespace CaiXin.NiuMa.Host.Filter
 
         public async Task OnExceptionAsync(ExceptionContext context)
         {
-            if (!ShouldHandleException(context))
-            {
-                return;
-            }
+            //if (!ShouldHandleException(context))
+            //{
+            //    return;
+            //}
             await HandleAndWrapException(context);
         }
 

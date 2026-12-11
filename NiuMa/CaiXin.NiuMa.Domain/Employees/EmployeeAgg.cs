@@ -124,7 +124,7 @@ public partial class EmployeeAgg
     /// </summary>
     public void Resign(DateTime resignationDate)
     {
-        if (Status == 2) throw new BusinessException("员工已经离职");
+        if (Status == 2) throw new BusinessException(message:"员工已经离职");
         Status = 2;
         SysUser?.Deactivate();
     }

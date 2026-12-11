@@ -13,7 +13,7 @@ public record MemberRegistrationEto(int OrderId, int UserId, string UserPhone, d
 
 public class MemberRegistrationEtos : EventBaseDto
 {
-    public int Id { get; set; }
+    public Guid Id { get; set; }
 
     public string Coment { get; set; }
 }
