@@ -72,17 +72,6 @@ public class MemberAppService(ILocalEventBus localEventBus,
     [UnitOfWork(IsDisabled = true)]
     public virtual async Task<ApiResult<string>> CreateUserAsync( MemberRegistrationDto cmd,CancellationToken token)
     {
-
-        /// <summary>
-        /// 创建会员。
-        ///
-        /// 事务设计：
-        /// 1. 禁用 ABP 自动 UOW 拦截器，避免与手动创建的 UOW 冲突。
-        /// 2. 手动创建一个非事务型 ABP UOW。
-        /// 3. 使用 CAP 的 EF Core 事务扩展开启数据库事务。
-        /// 4. 业务数据与 CAP 消息记录参与同一个数据库事务。
-        /// 5. 先完成 ABP UOW 的持久化操作，再由 CAP 事务统一提交。
-        /// </summary>
         ArgumentNullException.ThrowIfNull(cmd);
         using var uow = UnitOfWorkManager.Begin(new AbpUnitOfWorkOptions { IsTransactional = false }, requiresNew: true);
         var dbContext = await userRepository.GetDbContextAsync();
